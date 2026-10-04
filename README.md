@@ -1,98 +1,99 @@
-#  Prévision des Flux de Caisse — Banque de l'Habitat du Sénégal
+# Cash Flow Forecasting — Banque de l'Habitat du Sénégal
 
-Système de prévision des flux de caisse (montants et nombre de transactions) développé lors d'un stage Data Scientist à la Banque de l'Habitat du Sénégal (sept. – déc. 2025).
-
----
-
-##  Contexte
-
-La BHS gère un réseau de **26 agences** réparties sur tout le Sénégal. Les équipes de gestion faisaient face à des ruptures de liquidité difficiles à anticiper, dues à la forte volatilité des flux de retraits et de versements selon les agences et les périodes.
-
-L'objectif du projet : **prévoir automatiquement les flux de caisse** (montants et nombre d'opérations) pour chaque agence, sur un horizon de plusieurs mois, afin d'optimiser la gestion stratégique du réseau.
+Cash flow forecasting system (transaction amounts and transaction volumes) developed during a Data Scientist internship at Banque de l'Habitat du Sénégal (Sep. 2025 to Janv. 2026).
 
 ---
 
-##  Structure du projet
-```
-├── PredictionMontant.ipynb     # Prévision des montants de transactions par agence
-├── PredictionNombre.ipynb      # Prévision du nombre de retraits et versements
+## Context
+
+BHS operates a network of **26 branches** across Senegal. Management teams faced liquidity shortages that were difficult to anticipate due to the high volatility of withdrawal and deposit flows across branches and time periods.
+
+The objective of the project was to **automatically forecast cash flows** — both transaction amounts and number of operations — for each branch over a several-month horizon in order to improve the strategic management of the branch network.
+
+---
+
+## Project Structure
+
+```text
+├── PredictionMontant.ipynb     # Transaction amount forecasting by branch
+├── PredictionNombre.ipynb      # Forecasting the number of withdrawals and deposits
 └── README.md
 ```
 
 ---
 
-##  Approche
+## Approach
 
-### Prévision du nombre de transactions (`PredictionNombre.ipynb`)
+### Transaction Volume Forecasting (`PredictionNombre.ipynb`)
 
-Données : **1 716 jours** d'historique (jan. 2020 – nov. 2025), avec séparation train/test temporelle stricte.
+Dataset: **1,716 days** of historical data (Jan. 2020 – Nov. 2025), using a strict chronological train/test split.
 
-| Split | Période | Taille |
-|-------|---------|--------|
-| Train | jan. 2020 – sept. 2024 | 1 372 échantillons |
-| Test | oct. 2024 – nov. 2025 | 344 échantillons |
+| Split | Period | Size |
+|-------|--------|------|
+| Train | Jan. 2020 – Sep. 2024 | 1,372 samples |
+| Test | Oct. 2024 – Nov. 2025 | 344 samples |
 
-Approche **Ensemble multi-modèles** :
+**Multi-model ensemble approach:**
 - Random Forest
 - XGBoost
 - Prophet (Facebook)
 - ARIMA (statsmodels)
-- Classifieur Random Forest pour sélection dynamique du meilleur modèle
+- Random Forest classifier for dynamic selection of the best-performing model
 
-**Résultats sur le jeu de test :**
+**Results on the test set:**
 
-| Métrique | Retraits | Versements |
-|----------|----------|------------|
+| Metric | Withdrawals | Deposits |
+|--------|-------------|----------|
 | R² | **0.875** | 0.729 |
-| RMSE | 471 opérations | 131 opérations |
-| MAE | 326 opérations | 88 opérations |
-| Marge CI (+/-) | 322 opérations | 105 opérations |
+| RMSE | 471 operations | 131 operations |
+| MAE | 326 operations | 88 operations |
+| CI Margin (+/-) | 322 operations | 105 operations |
 
-Prédictions futures générées jusqu'au **23 mai 2026**.
-
----
-
-### Prévision des montants (`PredictionMontant.ipynb`)
-
-Pipeline complet de backtesting sur l'année 2025, avec prédiction agence par agence.
-
-- Preprocessing : **7 361 lignes**, **26 caisses**
-- Features : calendrier, jours fériés sénégalais, lags, statistiques glissantes
-- Modèles : Random Forest, Gradient Boosting, Prophet
-- Backtesting strict : train jusqu'au 31/12/2024, validation à partir du 01/01/2025
-
-**Déploiement en production :** 2 472 lignes insérées via MERGE SQL dans la base de données de la banque, couvrant les prévisions du **06/01/2025 au 16/11/2026**.
+Future forecasts were generated up to **May 23, 2026**.
 
 ---
 
-##  Stack technique
+### Transaction Amount Forecasting (`PredictionMontant.ipynb`)
 
-| Catégorie | Outils |
-|-----------|--------|
-| Langage | Python 3 |
-| Manipulation des données | Pandas, NumPy |
+Complete backtesting pipeline for 2025, with branch-level forecasting.
+
+- Preprocessing: **7,361 rows**, **26 cash desks**
+- Features: calendar variables, Senegalese public holidays, lag features and rolling statistics
+- Models: Random Forest, Gradient Boosting, Prophet
+- Strict backtesting: training data up to 12/31/2024, validation starting from 01/01/2025
+
+**Production deployment:** 2,472 forecast rows inserted through SQL MERGE operations into the bank's database, covering forecasts from **01/06/2025 to 11/16/2026**.
+
+---
+
+## Technical Stack
+
+| Category | Tools |
+|----------|-------|
+| Language | Python 3 |
+| Data Processing | Pandas, NumPy |
 | Machine Learning | Scikit-learn (Random Forest, Gradient Boosting) |
 | Boosting | XGBoost |
-| Séries temporelles | Prophet (Facebook), statsmodels (ARIMA, décomposition saisonnière) |
-| Base de données | SQL Server (pyodbc, SQLAlchemy) — MERGE / UPSERT |
-| Visualisation | Matplotlib |
+| Time Series | Prophet (Facebook), statsmodels (ARIMA, seasonal decomposition) |
+| Database | SQL Server (pyodbc, SQLAlchemy) — MERGE / UPSERT |
+| Visualization | Matplotlib |
 
 ---
 
-##  Points clés
+## Key Highlights
 
-- **Séries temporelles complexes** : forte saisonnalité hebdomadaire et mensuelle, volatilité inter-agences très hétérogène
-- **Approche hybride** : combinaison d'un classifieur (choix du meilleur modèle par période) et d'un régresseur pour les versements
-- **Déploiement réel** : les prédictions sont intégrées en base de données et utilisées par les équipes de gestion du réseau
-- **Intervalles de confiance** ajustés pour chaque flux afin de borner les décisions opérationnelles
+- **Complex time series:** strong weekly and monthly seasonality with highly heterogeneous volatility across branches
+- **Hybrid approach:** combination of a classifier for dynamic model selection by period and a regressor for deposit forecasting
+- **Production deployment:** forecasts were integrated into the bank's database and used by branch-network management teams
+- **Confidence intervals:** adjusted for each flow type to provide operational decision boundaries
 
 ---
 
-##  Auteur
+## Author
 
-**Mouhamed Bachir CISSE**
-Apprenti Ingénieur Data Scientist — Polytech Lyon (MAM, promo 2027)
+**Mouhamed Bachir CISSE**  
+Data Science Engineering Student — Polytech Lyon (MAM, Class of 2027)  
 [LinkedIn](https://www.linkedin.com/in/mouhamed-bachir-cisse-45b871310) | [GitHub](https://github.com/bachir6c)
 
-> Stage réalisé à la Banque de l'Habitat du Sénégal, Dakar — sept 2025. à déc. 2026.
-> Les données utilisées sont confidentielles et ne sont pas incluses dans ce dépôt.
+> Internship completed at Banque de l'Habitat du Sénégal, Dakar — Sep. 2025 to Dec. 2026.  
+> The data used in this project is confidential and is therefore not included in this repository.
